@@ -8,7 +8,7 @@ Build a browser-based SQL playground that combines practical SQL experimentation
 
 ### Playground M1 - Repository Setup, Architecture and UI Foundation
 
-**Status: In progress**
+**Status: Completed**
 
 - [x] Initialize Git repository.
 - [x] Initialize React + TypeScript using Vite.
@@ -21,10 +21,10 @@ Build a browser-based SQL playground that combines practical SQL experimentation
 - [x] Establish learning panel.
 - [x] Configure Vitest.
 - [x] Add initial application rendering tests.
-- [ ] Verify responsive layouts.
-- [ ] Complete project documentation.
-- [ ] Run final regression checks.
-- [ ] Commit milestone.
+- [x] Verify responsive layouts.
+- [x] Complete project documentation.
+- [x] Run final regression checks.
+- [x] Commit and push milestone.
 
 ### PlaygroundM2 - SQL Editor Foundation
 
