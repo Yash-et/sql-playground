@@ -1,7 +1,17 @@
-
 import { render, screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import App from '../src/App'
+import { vi } from 'vitest'
+
+vi.mock('../src/features/editor/SQLEditor', () => ({
+  default: ({ value }: { value: string }) => (
+    <textarea
+      aria-label="SQL query editor"
+      value={value}
+      readOnly
+    />
+  ),
+}))
 
 describe('SQL Playground Application', () => {
   it('renders the application branding', () => {

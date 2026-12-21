@@ -1,7 +1,18 @@
 
+import { lazy, Suspense, useState } from 'react'
 import { Play, RotateCcw, Save } from 'lucide-react'
 
+const SQLEditor = lazy(() => import('../editor/SQLEditor'))
+
+const INITIAL_SQL = 'SELECT * FROM users;'
+
 export default function Workspace() {
+  const [query, setQuery] = useState(INITIAL_SQL)
+
+  const handleReset = () => {
+    setQuery(INITIAL_SQL)
+  }
+
   return (
     <main className="workspace" id="workspace">
       <div className="workspace-heading">
@@ -22,19 +33,34 @@ export default function Workspace() {
             <button className="secondary-button" disabled>
               <Save size={15} /> Save
             </button>
-            <button className="secondary-button" disabled>
+
+            <button
+              className="secondary-button"
+              onClick={handleReset}
+              disabled={query === INITIAL_SQL}
+            >
               <RotateCcw size={15} /> Reset
             </button>
-            <button className="run-button" disabled title="Available in the SQL engine milestone">
+
+            <button
+              className="run-button"
+              disabled
+              title="Available in the SQL engine milestone"
+            >
               <Play size={15} /> Run Query
             </button>
           </div>
         </div>
 
-        <div className="editor-content">
-          <div className="line-number">1</div>
-          <pre><code><span className="sql-keyword">SELECT</span> * <span className="sql-keyword">FROM</span> users;</code></pre>
-        </div>
+        <Suspense
+          fallback={
+            <div className="sql-editor" style={{ minHeight: '190px' }}>
+              Loading SQL editor...
+            </div>
+          }
+        >
+          <SQLEditor value={query} onChange={setQuery} />
+        </Suspense>
 
         <div className="editor-footer">
           <span>SQL</span>

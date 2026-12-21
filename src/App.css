@@ -238,27 +238,39 @@
   cursor: not-allowed;
 }
 
-.editor-content {
-  display: flex;
+.sql-editor {
   min-height: 190px;
-  padding: 20px 16px;
   background: #fbfcfe;
-  font-family: Consolas, monospace;
+}
+
+.sql-editor .cm-editor {
+  min-height: 190px;
+  background: #fbfcfe;
+  color: #334155;
   font-size: 13px;
 }
 
-.line-number {
-  width: 35px;
+.sql-editor .cm-editor.cm-focused {
+  outline: none;
+}
+
+.sql-editor .cm-scroller {
+  overflow: auto;
+  font-family: Consolas, monospace;
+}
+
+.sql-editor .cm-gutters {
+  border-right: 1px solid #edf0f5;
+  background: #f7f9fc;
   color: #a0aabc;
 }
 
-.editor-content pre {
-  margin: 0;
+.sql-editor .cm-activeLine {
+  background: #f1f5fb;
 }
 
-.sql-keyword {
-  color: #3868dc;
-  font-weight: 700;
+.sql-editor .cm-activeLineGutter {
+  background: #edf3ff;
 }
 
 .editor-footer {
