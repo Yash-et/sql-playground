@@ -1,0 +1,93 @@
+# SQL Playground - Development Roadmap
+
+## Project Objective
+
+Build a browser-based SQL playground that combines practical SQL experimentation with an interactive learning experience.
+
+## Milestone Tracker
+
+### Playground M1 - Repository Setup, Architecture and UI Foundation
+
+**Status: In progress**
+
+- [x] Initialize Git repository.
+- [x] Initialize React + TypeScript using Vite.
+- [x] Configure Tailwind CSS.
+- [x] Install initial dependencies.
+- [x] Establish modular directory structure.
+- [x] Build application header.
+- [x] Build sidebar navigation.
+- [x] Establish workspace layout.
+- [x] Establish learning panel.
+- [x] Configure Vitest.
+- [x] Add initial application rendering tests.
+- [ ] Verify responsive layouts.
+- [ ] Complete project documentation.
+- [ ] Run final regression checks.
+- [ ] Commit milestone.
+
+### PlaygroundM2 - SQL Editor Foundation
+
+- [ ] Integrate CodeMirror 6.
+- [ ] Configure SQL syntax highlighting.
+- [ ] Implement editor state management.
+- [ ] Support query editing and reset.
+- [ ] Establish editor-to-execution interface.
+- [ ] Add editor tests.
+
+### PlaygroundM3 - SQLite Execution Engine
+
+- [ ] Initialize sql.js.
+- [ ] Implement database initialization.
+- [ ] Implement SQL query execution.
+- [ ] Handle SQL errors.
+- [ ] Introduce Web Worker execution.
+- [ ] Add execution engine tests.
+
+### PlaygroundM4 - Database Explorer and Results
+
+- [ ] Display database tables.
+- [ ] Inspect table schemas.
+- [ ] Display query results.
+- [ ] Support empty results and errors.
+- [ ] Add result presentation tests.
+
+### PlaygroundM5 - Learning Experience
+
+- [ ] Introduce SQL learning modules.
+- [ ] Add guided SQL exercises.
+- [ ] Provide contextual learning tips.
+- [ ] Track learning progress.
+- [ ] Implement exercise validation.
+
+### PlaygroundM6 - Local Persistence
+
+- [ ] Integrate IndexedDB.
+- [ ] Support saved queries.
+- [ ] Persist workspace state.
+- [ ] Persist learning progress.
+- [ ] Test persistence and recovery.
+
+### PlaygroundM7 - Integration and Release
+
+- [ ] Complete end-to-end regression testing.
+- [ ] Verify responsive layouts.
+- [ ] Review accessibility.
+- [ ] Optimize production build.
+- [ ] Update final documentation.
+- [ ] Prepare SQL Playground v1.0 release.
+
+## Development Standards
+
+Each milestone should include:
+
+- Clearly defined scope.
+- Modular implementation.
+- Relevant tests.
+- Lint verification.
+- Production build verification.
+- Documentation updates.
+- Git commits at meaningful checkpoints.
+
+New features should not be introduced before the current milestone is completed.
+
