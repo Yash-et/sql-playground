@@ -1,21 +1,21 @@
-
+import { formatSQLValue } from '../database/formatResult'
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { Play, RotateCcw, Save } from 'lucide-react'
 import {
   executeQuery,
   initializeDatabase,
+  type QueryResult,
 } from '../database/database'
-
+import DatabaseExplorer from '../database/DatabaseExplorer'
 const SQLEditor = lazy(() => import('../editor/SQLEditor'))
 
 const INITIAL_SQL = 'SELECT * FROM users;'
+// type SQLValue = string | number | null | Uint8Array
 
-type SQLValue = string | number | null | Uint8Array
-
-interface QueryResult {
-  columns: string[]
-  values: SQLValue[][]
-}
+// interface QueryResult {
+//   columns: string[]
+//   values: SQLValue[][]
+// }
 
 export default function Workspace() {
   const [query, setQuery] = useState(INITIAL_SQL)
@@ -23,7 +23,7 @@ export default function Workspace() {
   const [error, setError] = useState('')
   const [isReady, setIsReady] = useState(false)
   const [isRunning, setIsRunning] = useState(false)
-
+  const [databaseRefreshKey, setDatabaseRefreshKey] = useState(0)
   useEffect(() => {
     let active = true
 
@@ -57,8 +57,11 @@ export default function Workspace() {
     setError('')
 
     try {
+      //const output = executeQuery(query)
+      //setResults(output)
       const output = executeQuery(query)
       setResults(output)
+      setDatabaseRefreshKey((current) => current + 1)
     } catch (err) {
       setResults([])
       setError(
@@ -131,7 +134,10 @@ export default function Workspace() {
           <span>{isReady ? 'SQLite engine ready' : 'Initializing SQLite...'}</span>
         </div>
       </section>
-
+      
+      {isReady && (
+        <DatabaseExplorer refreshKey={databaseRefreshKey} />
+      )}
       <section className="results-card">
         <div className="results-heading">
           <h2>Query Results</h2>
@@ -160,7 +166,7 @@ export default function Workspace() {
                   {result.values.map((row, rowIndex) => (
                     <tr key={rowIndex}>
                       {row.map((value, columnIndex) => (
-                        <td key={columnIndex}>{value === null ? 'NULL' : String(value)}</td>
+                        <td key={columnIndex}>{formatSQLValue(value)}</td>
                       ))}
                     </tr>
                   ))}

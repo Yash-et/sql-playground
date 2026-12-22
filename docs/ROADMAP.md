@@ -40,20 +40,20 @@ Build a browser-based SQL playground that combines practical SQL experimentation
 - [x] Run final regression checks.
 - [x] Commit and push milestone.
 
-### PlaygroundM3 - SQLite Execution Engine
+### Playground M3 - SQLite Execution Engine
 
 - [x] Initialize sql.js.
 - [x] Implement database initialization with sample data.
 - [x] Implement SQL query execution.
 - [x] Handle SQL errors.
-- [ ] Introduce Web Worker execution.
+- [ ] Introduce Web Worker execution.(deferred to M7).
 - [x] Add database unit and integration tests.
 - [x] Verify SELECT, INSERT, UPDATE, and DELETE operations.
 - [x] Verify empty query results and column headers.
 - [x] Verify WASM asset loading in the browser.
 - [x] Pass tests, lint, and production build.
 
-### PlaygroundM4 - Database Explorer and Results
+### Playground M4 - Database Explorer and Results
 
 - [ ] Display database tables.
 - [ ] Inspect table schemas.
@@ -61,7 +61,7 @@ Build a browser-based SQL playground that combines practical SQL experimentation
 - [ ] Support empty results and errors.
 - [ ] Add result presentation tests.
 
-### PlaygroundM5 - Learning Experience
+### Playground M5 - Learning Experience
 
 - [ ] Introduce SQL learning modules.
 - [ ] Add guided SQL exercises.
@@ -69,7 +69,7 @@ Build a browser-based SQL playground that combines practical SQL experimentation
 - [ ] Track learning progress.
 - [ ] Implement exercise validation.
 
-### PlaygroundM6 - Local Persistence
+### Playground M6 - Local Persistence
 
 - [ ] Integrate IndexedDB.
 - [ ] Support saved queries.
@@ -77,7 +77,7 @@ Build a browser-based SQL playground that combines practical SQL experimentation
 - [ ] Persist learning progress.
 - [ ] Test persistence and recovery.
 
-### PlaygroundM7 - Integration and Release
+### Playground M7 - Integration and Release
 
 - [ ] Complete end-to-end regression testing.
 - [ ] Verify responsive layouts.

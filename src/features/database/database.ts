@@ -2,7 +2,12 @@ import initSqlJs, { type Database, type SqlJsStatic } from 'sql.js'
 import wasmUrl from 'sql.js/dist/sql-wasm.wasm?url'
 let SQL: SqlJsStatic | null = null
 let database: Database | null = null
+export type SQLValue = string | number | null | Uint8Array
 
+export interface QueryResult {
+  columns: string[]
+  values: SQLValue[][]
+}
 export async function initializeDatabase(): Promise<void> {
   if (database) return
 
@@ -43,7 +48,7 @@ export async function initializeDatabase(): Promise<void> {
   `)
 }
 
-export function executeQuery(query: string) {
+export function executeQuery(query: string): QueryResult[] {
   if (!database) {
     throw new Error('Database has not been initialized.')
   }
@@ -72,4 +77,61 @@ export function executeQuery(query: string) {
 export function closeDatabase(): void {
   database?.close()
   database = null
+}
+
+export interface DatabaseTable {
+  name: string
+  type: string
+}
+
+export function getDatabaseTables(): DatabaseTable[] {
+  if (!database) {
+    throw new Error('Database has not been initialized.')
+  }
+
+  const result = database.exec(`
+    SELECT name, type
+    FROM sqlite_master
+    WHERE type = 'table'
+      AND name NOT LIKE 'sqlite_%'
+    ORDER BY name;
+  `)
+
+  return (result[0]?.values ?? []).map((row) => ({
+    name: String(row[0]),
+    type: String(row[1]),
+  }))
+}
+
+export interface TableColumn {
+  name: string
+  type: string
+  notNull: boolean
+  defaultValue: string | number | null
+  primaryKey: boolean
+}
+
+export function getTableSchema(tableName: string): TableColumn[] {
+  if (!database) {
+    throw new Error('Database has not been initialized.')
+  }
+
+  const escapedName = tableName.replace(/"/g, '""')
+
+  const result = database.exec(
+    `PRAGMA table_info("${escapedName}")`,
+  )
+
+  return (result[0]?.values ?? []).map((row) => ({
+    name: String(row[1]),
+    type: String(row[2]),
+    notNull: Boolean(row[3]),
+    defaultValue: 
+      row[4] === null
+        ? null
+        : !isNaN(Number(row[4]))
+          ? Number(row[4])
+          : String(row[4]),
+    primaryKey: Boolean(row[5]),
+  }))
 }
