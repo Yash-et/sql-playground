@@ -55,11 +55,11 @@ Build a browser-based SQL playground that combines practical SQL experimentation
 
 ### Playground M4 - Database Explorer and Results
 
-- [ ] Display database tables.
-- [ ] Inspect table schemas.
-- [ ] Display query results.
-- [ ] Support empty results and errors.
-- [ ] Add result presentation tests.
+- [x] Display database tables.
+- [x] Inspect table schemas.
+- [x] Display query results.
+- [x] Support empty results and errors.
+- [x] Add result presentation tests.
 
 ### Playground M5 - Learning Experience
 
