@@ -26,7 +26,8 @@ Build a browser-based SQL playground that combines practical SQL experimentation
 - [x] Run final regression checks.
 - [x] Commit and push milestone.
 
-### PlaygroundM2 - SQL Editor Foundation
+### Playground M2 - SQL Editor Foundation
+**Status: Completed**
 
 - [x] Integrate CodeMirror 6.
 - [x] Configure SQL syntax highlighting (SQLite).
@@ -35,7 +36,9 @@ Build a browser-based SQL playground that combines practical SQL experimentation
 - [x] Establish editor-to-execution interface.
 - [x] Add workspace/editor tests.
 - [x] Verify editor manually
-- [x] Optimize editor bundle with lazy loading
+- [x] Optimize editor bundle with Rolldown code splitting.
+- [x] Run final regression checks.
+- [x] Commit and push milestone.
 
 ### PlaygroundM3 - SQLite Execution Engine
 

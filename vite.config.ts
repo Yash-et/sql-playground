@@ -8,6 +8,22 @@ export default defineConfig({
     tailwindcss(),
   ],
 
+  build: {
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          groups: [
+            {
+              name: 'editor-vendor',
+              test: /node_modules[\\/](?:@codemirror|@lezer|@uiw)[\\/]/,
+              priority: 20,
+            },
+          ],
+        },
+      },
+    },
+  },
+
   test: {
     environment: 'jsdom',
     setupFiles: ['./tests/setup.ts'],
