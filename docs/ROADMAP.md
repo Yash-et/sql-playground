@@ -42,12 +42,16 @@ Build a browser-based SQL playground that combines practical SQL experimentation
 
 ### PlaygroundM3 - SQLite Execution Engine
 
-- [ ] Initialize sql.js.
-- [ ] Implement database initialization.
-- [ ] Implement SQL query execution.
-- [ ] Handle SQL errors.
+- [x] Initialize sql.js.
+- [x] Implement database initialization with sample data.
+- [x] Implement SQL query execution.
+- [x] Handle SQL errors.
 - [ ] Introduce Web Worker execution.
-- [ ] Add execution engine tests.
+- [x] Add database unit and integration tests.
+- [x] Verify SELECT, INSERT, UPDATE, and DELETE operations.
+- [x] Verify empty query results and column headers.
+- [x] Verify WASM asset loading in the browser.
+- [x] Pass tests, lint, and production build.
 
 ### PlaygroundM4 - Database Explorer and Results
 

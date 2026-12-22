@@ -1,17 +1,78 @@
 
-import { lazy, Suspense, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { Play, RotateCcw, Save } from 'lucide-react'
+import {
+  executeQuery,
+  initializeDatabase,
+} from '../database/database'
 
 const SQLEditor = lazy(() => import('../editor/SQLEditor'))
 
 const INITIAL_SQL = 'SELECT * FROM users;'
 
+type SQLValue = string | number | null | Uint8Array
+
+interface QueryResult {
+  columns: string[]
+  values: SQLValue[][]
+}
+
 export default function Workspace() {
   const [query, setQuery] = useState(INITIAL_SQL)
+  const [results, setResults] = useState<QueryResult[]>([])
+  const [error, setError] = useState('')
+  const [isReady, setIsReady] = useState(false)
+  const [isRunning, setIsRunning] = useState(false)
+
+  useEffect(() => {
+    let active = true
+
+    initializeDatabase()
+      .then(() => {
+        if (active) setIsReady(true)
+      })
+      .catch((err: unknown) => {
+        if (active) {
+          setError(
+            err instanceof Error ? err.message : 'Database initialization failed.',
+          )
+        }
+      })
+
+    return () => {
+      active = false
+    }
+  }, [])
 
   const handleReset = () => {
     setQuery(INITIAL_SQL)
+    setResults([])
+    setError('')
   }
+
+  const handleRunQuery = () => {
+    if (!isReady || isRunning) return
+
+    setIsRunning(true)
+    setError('')
+
+    try {
+      const output = executeQuery(query)
+      setResults(output)
+    } catch (err) {
+      setResults([])
+      setError(
+        err instanceof Error ? err.message : 'Query execution failed.',
+      )
+    } finally {
+      setIsRunning(false)
+    }
+  }
+
+  const rowCount = results.reduce(
+    (total, result) => total + result.values.length,
+    0,
+  )
 
   return (
     <main className="workspace" id="workspace">
@@ -22,7 +83,9 @@ export default function Workspace() {
           <p>Write, explore and experiment with SQL.</p>
         </div>
 
-        <span className="engine-label">SQLite · Local</span>
+        <span className="engine-label">
+          SQLite · {isReady ? 'Ready' : 'Initializing'}
+        </span>
       </div>
 
       <section className="editor-card">
@@ -44,10 +107,11 @@ export default function Workspace() {
 
             <button
               className="run-button"
-              disabled
-              title="Available in the SQL engine milestone"
+              onClick={handleRunQuery}
+              disabled={!isReady || isRunning || !query.trim()}
+              title={!isReady ? 'Database is initializing' : 'Execute SQL query'}
             >
-              <Play size={15} /> Run Query
+              <Play size={15} /> {isRunning ? 'Running...' : 'Run Query'}
             </button>
           </div>
         </div>
@@ -64,23 +128,55 @@ export default function Workspace() {
 
         <div className="editor-footer">
           <span>SQL</span>
-          <span>Execution engine coming soon</span>
+          <span>{isReady ? 'SQLite engine ready' : 'Initializing SQLite...'}</span>
         </div>
       </section>
 
       <section className="results-card">
         <div className="results-heading">
           <h2>Query Results</h2>
-          <span className="results-placeholder">No results yet</span>
+          <span className="results-placeholder">
+            {error ? 'Execution failed' : `${rowCount} rows`}
+          </span>
         </div>
 
-        <div className="empty-results">
-          <div className="empty-icon">
-            <Play size={20} />
+        {error ? (
+          <div className="empty-results">
+            <strong>Query Error</strong>
+            <p>{error}</p>
           </div>
-          <strong>Ready when you are</strong>
-          <p>Your query results will appear here.</p>
-        </div>
+        ) : results.length > 0 ? (
+          <div className="results-table-wrapper">
+            {results.map((result, resultIndex) => (
+              <table className="results-table" key={resultIndex}>
+                <thead>
+                  <tr>
+                    {result.columns.map((column) => (
+                      <th key={column}>{column}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {result.values.map((row, rowIndex) => (
+                    <tr key={rowIndex}>
+                      {row.map((value, columnIndex) => (
+                        <td key={columnIndex}>{value === null ? 'NULL' : String(value)}</td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            ))}
+          </div>
+        ) : (
+          <div className="empty-results">
+            <div className="empty-icon">
+              <Play size={20} />
+            </div>
+            <strong>Ready when you are</strong>
+            <p>Run a query to see its results here.</p>
+          </div>
+        )}
       </section>
     </main>
   )
