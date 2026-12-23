@@ -83,8 +83,8 @@ Build a browser-based SQL playground that combines practical SQL experimentation
 - [x] Verify responsive layouts.
 - [x] Review accessibility.
 - [x] Optimize production build.
-- [ ] Update final documentation.
-- [ ] Prepare SQL Playground v1.0 release.
+- [x] Update final documentation.
+- [x] Prepare SQL Playground v1.0 release.
 
 ## Development Standards
 
