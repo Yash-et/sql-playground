@@ -1,6 +1,21 @@
 
+import {
+  loadWorkspaceQuery,
+  saveWorkspaceQuery,
+  deleteSavedQuery,
+  getSavedQueries,
+  saveQuery,
+  type SavedQuery,
+} from '../persistence/storage'
+
 import { formatSQLValue } from '../database/formatResult'
-import { lazy, Suspense, useEffect, useState } from 'react'
+import {
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useState,
+} from 'react'
 import { Play, RotateCcw, Save } from 'lucide-react'
 import {
   executeQuery,
@@ -22,19 +37,15 @@ export default function Workspace({
   query,
   onQueryChange,
 }: WorkspaceProps) {
-  // Internal state is used when Workspace is rendered independently.
   const [internalQuery, setInternalQuery] = useState(INITIAL_SQL)
+  const [isWorkspaceLoaded, setIsWorkspaceLoaded] = useState(false)
 
-  // Use parent state when props are provided; otherwise use internal state.
   const currentQuery = query ?? internalQuery
 
-  const handleQueryChange = (newQuery: string) => {
-    if (query === undefined) {
-      setInternalQuery(newQuery)
-    }
-
-    onQueryChange?.(newQuery)
-  }
+  const [savedQueries, setSavedQueries] = useState<SavedQuery[]>([])
+  const [saveName, setSaveName] = useState('')
+  const [selectedSavedQueryId, setSelectedSavedQueryId] = useState('')
+  const [storageMessage, setStorageMessage] = useState('')
 
   const [results, setResults] = useState<QueryResult[]>([])
   const [error, setError] = useState('')
@@ -42,6 +53,81 @@ export default function Workspace({
   const [isRunning, setIsRunning] = useState(false)
   const [databaseRefreshKey, setDatabaseRefreshKey] = useState(0)
 
+  const handleQueryChange = useCallback(
+    (newQuery: string) => {
+      if (query === undefined) {
+        setInternalQuery(newQuery)
+      }
+
+      onQueryChange?.(newQuery)
+    },
+    [query, onQueryChange],
+  )
+
+  // Restore workspace query once on mount.
+  useEffect(() => {
+    let active = true
+
+    const restoreQuery = async () => {
+      try {
+        const savedQuery = await loadWorkspaceQuery()
+
+        if (!active) return
+
+        if (savedQuery !== null) {
+          handleQueryChange(savedQuery)
+        }
+      } catch (err) {
+        console.error('Failed to restore workspace query:', err)
+      } finally {
+        if (active) {
+          setIsWorkspaceLoaded(true)
+        }
+      }
+    }
+
+    void restoreQuery()
+
+    return () => {
+      active = false
+    }
+    // Restore only once when Workspace mounts.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  // Automatically save workspace query with a 500ms debounce.
+  useEffect(() => {
+    if (!isWorkspaceLoaded) return
+
+    const timeoutId = window.setTimeout(() => {
+      void saveWorkspaceQuery(currentQuery).catch((err) => {
+        console.error('Failed to save workspace query:', err)
+      })
+    }, 500)
+
+    return () => window.clearTimeout(timeoutId)
+  }, [currentQuery, isWorkspaceLoaded])
+
+  // Load saved queries.
+  useEffect(() => {
+    let active = true
+
+    getSavedQueries()
+      .then((queries) => {
+        if (active) {
+          setSavedQueries(queries)
+        }
+      })
+      .catch((err: unknown) => {
+        console.error('Saved queries could not be loaded:', err)
+      })
+
+    return () => {
+      active = false
+    }
+  }, [])
+
+  // Initialize SQLite database.
   useEffect(() => {
     let active = true
 
@@ -92,6 +178,57 @@ export default function Workspace({
     }
   }
 
+  // Save a named query.
+  const handleSaveQuery = async () => {
+    if (!saveName.trim() || !currentQuery.trim()) {
+      setStorageMessage('Enter a name and a valid SQL query.')
+      return
+    }
+
+    try {
+      await saveQuery(saveName, currentQuery)
+
+      const queries = await getSavedQueries()
+
+      setSavedQueries(queries)
+      setSaveName('')
+      setStorageMessage('Query saved successfully.')
+    } catch (err) {
+      console.error('Query could not be saved:', err)
+      setStorageMessage('Unable to save query.')
+    }
+  }
+
+  // Load a saved query.
+  const handleLoadSavedQuery = () => {
+    const selected = savedQueries.find(
+      (item) => item.id === selectedSavedQueryId,
+    )
+
+    if (!selected) return
+
+    handleQueryChange(selected.query)
+    setStorageMessage(`Loaded "${selected.name}".`)
+  }
+
+  // Delete a saved query.
+  const handleDeleteSavedQuery = async () => {
+    if (!selectedSavedQueryId) return
+
+    try {
+      await deleteSavedQuery(selectedSavedQueryId)
+
+      const queries = await getSavedQueries()
+
+      setSavedQueries(queries)
+      setSelectedSavedQueryId('')
+      setStorageMessage('Saved query deleted.')
+    } catch (err) {
+      console.error('Query could not be deleted:', err)
+      setStorageMessage('Unable to delete query.')
+    }
+  }
+
   const rowCount = results.reduce(
     (total, result) => total + result.values.length,
     0,
@@ -116,11 +253,24 @@ export default function Workspace({
           <span className="editor-tab">query.sql</span>
 
           <div className="toolbar-actions">
-            <button className="secondary-button" disabled>
+            <input
+              aria-label="Saved query name"
+              placeholder="Query name"
+              value={saveName}
+              onChange={(event) => setSaveName(event.target.value)}
+            />
+
+            <button
+              type="button"
+              className="secondary-button"
+              onClick={handleSaveQuery}
+              disabled={!saveName.trim() || !currentQuery.trim()}
+            >
               <Save size={15} /> Save
             </button>
 
             <button
+              type="button"
               className="secondary-button"
               onClick={handleReset}
               disabled={currentQuery === INITIAL_SQL}
@@ -129,6 +279,7 @@ export default function Workspace({
             </button>
 
             <button
+              type="button"
               className="run-button"
               onClick={handleRunQuery}
               disabled={
@@ -147,6 +298,44 @@ export default function Workspace({
             </button>
           </div>
         </div>
+
+        <div className="saved-query-controls">
+          <select
+            aria-label="Saved queries"
+            value={selectedSavedQueryId}
+            onChange={(event) =>
+              setSelectedSavedQueryId(event.target.value)
+            }
+          >
+            <option value="">Choose a saved query</option>
+
+            {savedQueries.map((item) => (
+              <option key={item.id} value={item.id}>
+                {item.name}
+              </option>
+            ))}
+          </select>
+
+          <button
+            type="button"
+            onClick={handleLoadSavedQuery}
+            disabled={!selectedSavedQueryId}
+          >
+            Load
+          </button>
+
+          <button
+            type="button"
+            onClick={handleDeleteSavedQuery}
+            disabled={!selectedSavedQueryId}
+          >
+            Delete
+          </button>
+        </div>
+
+        {storageMessage && (
+          <p role="status">{storageMessage}</p>
+        )}
 
         <Suspense
           fallback={

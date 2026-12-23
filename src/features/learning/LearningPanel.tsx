@@ -1,8 +1,12 @@
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { BookOpen, Lightbulb, Sparkles } from 'lucide-react'
 import { lessons } from './lessons'
 
+import {
+  loadLearningProgress,
+  saveLearningProgress,
+} from '../persistence/storage'
 interface LearningPanelProps {
   query: string
   onLoadExercise: (sql: string) => void
@@ -26,6 +30,38 @@ export default function LearningPanel({
   )
 
   const [completedLessons, setCompletedLessons] = useState<string[]>([])
+  const [progressLoaded, setProgressLoaded] = useState(false)
+
+  useEffect(() => {
+    let active = true
+
+    loadLearningProgress()
+      .then((savedIds) => {
+        if (active) {
+          setCompletedLessons(savedIds)
+          setProgressLoaded(true)
+        }
+      })
+      .catch((error: unknown) => {
+        console.error('Learning progress restoration failed:', error)
+
+        if (active) {
+          setProgressLoaded(true)
+        }
+      })
+
+    return () => {
+      active = false
+    }
+  }, [])
+
+  useEffect(() => {
+    if (!progressLoaded) return
+
+    void saveLearningProgress(completedLessons).catch((error: unknown) => {
+      console.error('Learning progress could not be saved:', error)
+    })
+  }, [completedLessons, progressLoaded])
   const [feedback, setFeedback] = useState('')
 
   const selectedLesson = lessons.find(

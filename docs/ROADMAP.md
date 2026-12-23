@@ -71,11 +71,11 @@ Build a browser-based SQL playground that combines practical SQL experimentation
 
 ### Playground M6 - Local Persistence
 
-- [ ] Integrate IndexedDB.
-- [ ] Support saved queries.
-- [ ] Persist workspace state.
-- [ ] Persist learning progress.
-- [ ] Test persistence and recovery.
+- [x] Integrate IndexedDB.
+- [x] Support saved queries.
+- [x] Persist workspace state.
+- [x] Persist learning progress.
+- [x] Test persistence and recovery.
 
 ### Playground M7 - Integration and Release
 

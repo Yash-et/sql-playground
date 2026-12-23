@@ -15,7 +15,12 @@ function App() {
 
       <div className="app-layout">
         <Sidebar />
-        <Workspace query={query} onQueryChange={setQuery} />
+
+        <Workspace
+          query={query}
+          onQueryChange={setQuery}
+        />
+
         <LearningPanel
           query={query}
           onLoadExercise={setQuery}

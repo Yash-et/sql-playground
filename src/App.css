@@ -552,3 +552,28 @@
 .learning-feedback-error {
   color: #dc2626;
 }
+
+.saved-query-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border-color, #e5e7eb);
+}
+
+.saved-query-controls select {
+  flex: 1;
+  min-width: 150px;
+  padding: 8px;
+  border: 1px solid var(--border-color, #d1d5db);
+  border-radius: 6px;
+  background: var(--surface-color, white);
+  color: inherit;
+}
+
+.saved-query-controls button {
+  padding: 8px 12px;
+  border: 1px solid var(--border-color, #d1d5db);
+  border-radius: 6px;
+  cursor: pointer;
+}
