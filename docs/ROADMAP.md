@@ -63,11 +63,11 @@ Build a browser-based SQL playground that combines practical SQL experimentation
 
 ### Playground M5 - Learning Experience
 
-- [ ] Introduce SQL learning modules.
-- [ ] Add guided SQL exercises.
-- [ ] Provide contextual learning tips.
-- [ ] Track learning progress.
-- [ ] Implement exercise validation.
+- [x] Introduce SQL learning modules.
+- [x] Add guided SQL exercises.
+- [x] Provide contextual learning tips.
+- [x] Track learning progress.
+- [x] Implement exercise validation.
 
 ### Playground M6 - Local Persistence
 

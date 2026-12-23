@@ -1,32 +1,75 @@
 
-import { BookOpen, Lightbulb, Sparkles, Play } from 'lucide-react'
+import { useState } from 'react'
+import { BookOpen, Lightbulb, Sparkles } from 'lucide-react'
+import { lessons } from './lessons'
 
 interface LearningPanelProps {
   query: string
-  onLoadExercise: (query: string) => void
+  onLoadExercise: (sql: string) => void
+}
+
+function normalizeSql(sql: string = ''): string {
+  return sql
+    .trim()
+    .replace(/\s*;+\s*$/, '')
+    .replace(/\s+/g, ' ')
+    .replace(/\s*([(),=<>])\s*/g, '$1')
+    .toLowerCase()
 }
 
 export default function LearningPanel({
   query,
   onLoadExercise,
 }: LearningPanelProps) {
-  const exercises = [
-    {
-      title: 'Select All Users',
-      description: 'Retrieve all records from the users table.',
-      sql: 'SELECT * FROM users;',
-    },
-    {
-      title: 'Select Specific Columns',
-      description: 'Retrieve only the id and name columns.',
-      sql: 'SELECT id, name FROM users;',
-    },
-    {
-      title: 'Filter Users',
-      description: 'Find users with a specific name.',
-      sql: "SELECT * FROM users WHERE name = 'Alice';",
-    },
-  ]
+  const [selectedLessonId, setSelectedLessonId] = useState(
+    lessons[0]?.id ?? '',
+  )
+
+  const [completedLessons, setCompletedLessons] = useState<string[]>([])
+  const [feedback, setFeedback] = useState('')
+
+  const selectedLesson = lessons.find(
+    (lesson) => lesson.id === selectedLessonId,
+  )
+
+  const isCompleted = completedLessons.includes(selectedLessonId)
+
+  const progress = lessons.length
+    ? (completedLessons.length / lessons.length) * 100
+    : 0
+
+  const handleLessonChange = (
+    event: React.ChangeEvent<HTMLSelectElement>,
+  ) => {
+    setSelectedLessonId(event.target.value)
+    setFeedback('')
+  }
+
+  const handleLoadExercise = () => {
+    if (!selectedLesson) return
+
+    onLoadExercise(selectedLesson.starterSql)
+    setFeedback('')
+  }
+
+  const handleCheckAnswer = () => {
+    if (!selectedLesson) return
+
+    const expectedAnswer = normalizeSql(selectedLesson.expectedSql)
+    const userAnswer = normalizeSql(query)
+
+    if (userAnswer === expectedAnswer) {
+      setCompletedLessons((previous) =>
+        previous.includes(selectedLesson.id)
+          ? previous
+          : [...previous, selectedLesson.id],
+      )
+
+      setFeedback('Correct! Exercise completed.')
+    } else {
+      setFeedback('Not quite. Review the instruction and try again.')
+    }
+  }
 
   return (
     <aside className="learning-panel" id="learning">
@@ -42,21 +85,88 @@ export default function LearningPanel({
       </div>
 
       <div className="learning-card">
-        <div className="learning-card-icon">
-          <Lightbulb size={18} />
+        <span className="eyebrow">YOUR PROGRESS</span>
+
+        <h3>
+          {completedLessons.length} / {lessons.length} exercises completed
+        </h3>
+
+        <div
+          className="learning-progress-track"
+          role="progressbar"
+          aria-label="Learning progress"
+          aria-valuemin={0}
+          aria-valuemax={lessons.length}
+          aria-valuenow={completedLessons.length}
+        >
+          <div
+            className="learning-progress-fill"
+            style={{ width: `${progress}%` }}
+          />
         </div>
+      </div>
 
-        <span className="eyebrow">QUICK TIP</span>
-        <h3>Start with SELECT</h3>
+      <div className="learning-card">
+        <span className="eyebrow">SQL LESSONS</span>
 
-        <p>
-          SELECT is used to retrieve data from a database.
-          It is one of the most fundamental SQL commands.
-        </p>
+        <label htmlFor="lesson-select">Choose a lesson</label>
 
-        <div className="code-example">
-          SELECT * FROM users;
-        </div>
+        <select
+          id="lesson-select"
+          value={selectedLessonId}
+          onChange={handleLessonChange}
+        >
+          {lessons.map((lesson) => (
+            <option key={lesson.id} value={lesson.id}>
+              {lesson.title} — {lesson.description}
+            </option>
+          ))}
+        </select>
+
+        {selectedLesson && (
+          <>
+            <h3>{selectedLesson.title}</h3>
+
+            <p>{selectedLesson.description}</p>
+
+            <div className="learning-exercise">
+              <span className="eyebrow">YOUR EXERCISE</span>
+              <p>{selectedLesson.instruction}</p>
+            </div>
+
+            <div className="learning-tip">
+              <Lightbulb size={18} />
+
+              <div>
+                <strong>Quick tip</strong>
+                <p>{selectedLesson.tip}</p>
+              </div>
+            </div>
+
+            <div className="learning-actions">
+              <button
+                type="button"
+                onClick={handleLoadExercise}
+              >
+                Load Exercise
+              </button>
+
+              <button
+                type="button"
+                onClick={handleCheckAnswer}
+                disabled={isCompleted}
+              >
+                Check Answer
+              </button>
+            </div>
+
+            {feedback && (
+              <p role="status" aria-live="polite">
+                {feedback}
+              </p>
+            )}
+          </>
+        )}
       </div>
 
       <div className="learning-card learning-welcome">
@@ -68,38 +178,6 @@ export default function LearningPanel({
           Experiment with queries, explore database concepts
           and build your SQL skills one step at a time.
         </p>
-      </div>
-
-      <div className="learning-card">
-        <span className="eyebrow">PRACTICE</span>
-        <h3>SQL Exercises</h3>
-
-        <p>Choose an exercise to load it into your SQL editor.</p>
-
-        {exercises.map((exercise) => (
-          <div className="exercise-item" key={exercise.title}>
-            <h4>{exercise.title}</h4>
-
-            <p>{exercise.description}</p>
-
-            <button
-              className="secondary-button"
-              onClick={() => onLoadExercise(exercise.sql)}
-            >
-              <Play size={14} />
-              Load Exercise
-            </button>
-          </div>
-        ))}
-      </div>
-
-      <div className="learning-card">
-        <span className="eyebrow">CURRENT QUERY</span>
-        <h3>Your SQL Editor</h3>
-
-        <div className="code-example">
-          {query || 'No query entered yet.'}
-        </div>
       </div>
     </aside>
   )
