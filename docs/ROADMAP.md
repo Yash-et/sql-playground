@@ -97,6 +97,3 @@ Each milestone should include:
 - Production build verification.
 - Documentation updates.
 - Git commits at meaningful checkpoints.
-
-New features should not be introduced before the current milestone is completed.
-
