@@ -119,6 +119,8 @@ Latest verification results:
 
 SQL execution currently uses sql.js in the browser. Web Worker execution is deferred beyond v1.0 and may be considered for a future release.
 
+## Screenshots
+
 ## Documentation
 
 - [Architecture](docs/ARCHITECTURE.md)
