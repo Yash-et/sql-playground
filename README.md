@@ -95,7 +95,7 @@ docs/
 
 ## Current Development Status
 
-**SQL Playground v1.0 — Release preparation**
+**SQL Playground v1.0 - Release preparation**
 
 The core application features and integration checks are complete.
 
@@ -119,7 +119,10 @@ Latest verification results:
 
 SQL execution currently uses sql.js in the browser. Web Worker execution is deferred beyond v1.0 and may be considered for a future release.
 
-## Screenshots
+## App Images
+<p align="center"> <img width="1920" height="1080" alt="Screenshot (7443)" src="https://github.com/user-attachments/assets/52389cdd-31e5-4630-8199-3d4d82030b7f" /> <strong>Testing</strong></p>
+
+<p align="center"> <img width="1920" height="1080" alt="Screenshot (7447)" src="https://github.com/user-attachments/assets/44a0fef1-c300-4528-ae64-eb86d97f3b9c" /><strong>v1.0</strong></p>
 
 ## Documentation
 
