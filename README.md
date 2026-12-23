@@ -2,15 +2,17 @@
 
 **An interactive, browser-based SQL learning and experimentation environment.**
 
-SQL Playground is designed to help learners understand SQL through hands-on experimentation. It combines an interactive SQL workspace with contextual learning support in a clean, beginner-friendly interface.
+SQL Playground helps learners understand SQL through hands-on experimentation. It combines an interactive SQL workspace, browser-based SQLite execution, database exploration, and guided learning support in a beginner-friendly interface.
 
-## Project Goals
+## Features
 
-- Provide an accessible SQL experimentation environment.
-- Enable browser-based SQL execution using SQLite.
-- Help learners understand SQL concepts through practical exercises.
-- Present query results in an intuitive interface.
-- Support a progressive learning experience.
+- **SQL Editor:** Interactive SQL editing with CodeMirror 6 and SQLite syntax highlighting.
+- **SQL Execution:** Execute SQL queries locally in the browser using sql.js.
+- **Database Explorer:** Browse database tables and inspect table schemas.
+- **Query Results:** View query results, column headers, and execution errors.
+- **Learning Space:** Follow guided SQL exercises with contextual learning tips and answer validation.
+- **Saved Queries:** Save, load, and delete queries.
+- **Local Persistence:** Preserve workspace queries and learning progress using IndexedDB.
 
 ## Technology Stack
 
@@ -21,9 +23,7 @@ SQL Playground is designed to help learners understand SQL through hands-on expe
 | Styling | Tailwind CSS 4 |
 | SQL Editor | CodeMirror 6 |
 | SQL Engine | SQLite via sql.js |
-| Execution Isolation | Web Workers (planned) |
-| Local Persistence | IndexedDB (planned) |
-| State Management | React Context |
+| Local Persistence | IndexedDB |
 | Testing | Vitest + React Testing Library |
 | Icons | Lucide React |
 
@@ -38,7 +38,7 @@ SQL Playground is designed to help learners understand SQL through hands-on expe
 ### Installation
 
 ```bash
-git clone <repository-url>
+git clone https://github.com/Yash-et/sql-playground.git
 cd sql-playground
 npm install
 ```
@@ -73,11 +73,12 @@ npm run lint
 src/
 ├── app/
 ├── components/
-├── contexts/
 ├── engine/
 ├── features/
+│   ├── database/
 │   ├── editor/
 │   ├── learning/
+│   ├── persistence/
 │   ├── results/
 │   └── workspace/
 ├── hooks/
@@ -94,17 +95,29 @@ docs/
 
 ## Current Development Status
 
-**Milestone 1 - Repository Setup, Architecture and UI Foundation**
+**SQL Playground v1.0 — Release preparation**
 
-- Repository initialization
-- React and TypeScript setup
-- Tailwind CSS configuration
-- Initial application shell
-- Workspace and learning interface
-- Testing infrastructure
-- Initial application rendering tests
+The core application features and integration checks are complete.
 
-SQL editor integration, query execution, database management and persistence remain subsequent implementation work.
+- SQL editing and execution.
+- Database exploration and result presentation.
+- Guided SQL learning experience.
+- Saved queries and local persistence.
+- Automated regression tests.
+- Responsive layout verification.
+- Basic accessibility review.
+
+### Verification
+
+Latest verification results:
+
+- **43 automated tests passed**
+- ESLint completed without errors.
+- Production build completed successfully.
+
+## Execution Isolation
+
+SQL execution currently uses sql.js in the browser. Web Worker execution is deferred beyond v1.0 and may be considered for a future release.
 
 ## Documentation
 
@@ -113,7 +126,6 @@ SQL editor integration, query execution, database management and persistence rem
 
 ## Development
 
-The project is being developed incrementally, with individual milestones verified through tests, linting and production builds.
-
+The project is developed incrementally, with milestones verified through automated tests, linting, manual testing, and production builds.
 
 ```

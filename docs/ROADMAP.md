@@ -46,7 +46,7 @@ Build a browser-based SQL playground that combines practical SQL experimentation
 - [x] Implement database initialization with sample data.
 - [x] Implement SQL query execution.
 - [x] Handle SQL errors.
-- [ ] Introduce Web Worker execution.(deferred to M7).
+- [ ] Introduce Web Worker execution.(deferred beyond v1.0).
 - [x] Add database unit and integration tests.
 - [x] Verify SELECT, INSERT, UPDATE, and DELETE operations.
 - [x] Verify empty query results and column headers.
@@ -79,10 +79,10 @@ Build a browser-based SQL playground that combines practical SQL experimentation
 
 ### Playground M7 - Integration and Release
 
-- [ ] Complete end-to-end regression testing.
-- [ ] Verify responsive layouts.
-- [ ] Review accessibility.
-- [ ] Optimize production build.
+- [x] Complete end-to-end regression testing.
+- [x] Verify responsive layouts.
+- [x] Review accessibility.
+- [x] Optimize production build.
 - [ ] Update final documentation.
 - [ ] Prepare SQL Playground v1.0 release.
 
