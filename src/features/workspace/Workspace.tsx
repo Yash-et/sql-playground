@@ -1,3 +1,4 @@
+
 import { formatSQLValue } from '../database/formatResult'
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { Play, RotateCcw, Save } from 'lucide-react'
@@ -7,23 +8,40 @@ import {
   type QueryResult,
 } from '../database/database'
 import DatabaseExplorer from '../database/DatabaseExplorer'
+
 const SQLEditor = lazy(() => import('../editor/SQLEditor'))
 
 const INITIAL_SQL = 'SELECT * FROM users;'
-// type SQLValue = string | number | null | Uint8Array
 
-// interface QueryResult {
-//   columns: string[]
-//   values: SQLValue[][]
-// }
+interface WorkspaceProps {
+  query?: string
+  onQueryChange?: (query: string) => void
+}
 
-export default function Workspace() {
-  const [query, setQuery] = useState(INITIAL_SQL)
+export default function Workspace({
+  query,
+  onQueryChange,
+}: WorkspaceProps) {
+  // Internal state is used when Workspace is rendered independently.
+  const [internalQuery, setInternalQuery] = useState(INITIAL_SQL)
+
+  // Use parent state when props are provided; otherwise use internal state.
+  const currentQuery = query ?? internalQuery
+
+  const handleQueryChange = (newQuery: string) => {
+    if (query === undefined) {
+      setInternalQuery(newQuery)
+    }
+
+    onQueryChange?.(newQuery)
+  }
+
   const [results, setResults] = useState<QueryResult[]>([])
   const [error, setError] = useState('')
   const [isReady, setIsReady] = useState(false)
   const [isRunning, setIsRunning] = useState(false)
   const [databaseRefreshKey, setDatabaseRefreshKey] = useState(0)
+
   useEffect(() => {
     let active = true
 
@@ -34,7 +52,9 @@ export default function Workspace() {
       .catch((err: unknown) => {
         if (active) {
           setError(
-            err instanceof Error ? err.message : 'Database initialization failed.',
+            err instanceof Error
+              ? err.message
+              : 'Database initialization failed.',
           )
         }
       })
@@ -45,27 +65,27 @@ export default function Workspace() {
   }, [])
 
   const handleReset = () => {
-    setQuery(INITIAL_SQL)
+    handleQueryChange(INITIAL_SQL)
     setResults([])
     setError('')
   }
 
   const handleRunQuery = () => {
-    if (!isReady || isRunning) return
+    if (!isReady || isRunning || !currentQuery.trim()) return
 
     setIsRunning(true)
     setError('')
 
     try {
-      //const output = executeQuery(query)
-      //setResults(output)
-      const output = executeQuery(query)
+      const output = executeQuery(currentQuery)
       setResults(output)
       setDatabaseRefreshKey((current) => current + 1)
     } catch (err) {
       setResults([])
       setError(
-        err instanceof Error ? err.message : 'Query execution failed.',
+        err instanceof Error
+          ? err.message
+          : 'Query execution failed.',
       )
     } finally {
       setIsRunning(false)
@@ -103,7 +123,7 @@ export default function Workspace() {
             <button
               className="secondary-button"
               onClick={handleReset}
-              disabled={query === INITIAL_SQL}
+              disabled={currentQuery === INITIAL_SQL}
             >
               <RotateCcw size={15} /> Reset
             </button>
@@ -111,36 +131,57 @@ export default function Workspace() {
             <button
               className="run-button"
               onClick={handleRunQuery}
-              disabled={!isReady || isRunning || !query.trim()}
-              title={!isReady ? 'Database is initializing' : 'Execute SQL query'}
+              disabled={
+                !isReady ||
+                isRunning ||
+                !currentQuery.trim()
+              }
+              title={
+                !isReady
+                  ? 'Database is initializing'
+                  : 'Execute SQL query'
+              }
             >
-              <Play size={15} /> {isRunning ? 'Running...' : 'Run Query'}
+              <Play size={15} />
+              {isRunning ? 'Running...' : 'Run Query'}
             </button>
           </div>
         </div>
 
         <Suspense
           fallback={
-            <div className="sql-editor" style={{ minHeight: '190px' }}>
+            <div
+              className="sql-editor"
+              style={{ minHeight: '190px' }}
+            >
               Loading SQL editor...
             </div>
           }
         >
-          <SQLEditor value={query} onChange={setQuery} />
+          <SQLEditor
+            value={currentQuery}
+            onChange={handleQueryChange}
+          />
         </Suspense>
 
         <div className="editor-footer">
           <span>SQL</span>
-          <span>{isReady ? 'SQLite engine ready' : 'Initializing SQLite...'}</span>
+          <span>
+            {isReady
+              ? 'SQLite engine ready'
+              : 'Initializing SQLite...'}
+          </span>
         </div>
       </section>
-      
+
       {isReady && (
         <DatabaseExplorer refreshKey={databaseRefreshKey} />
       )}
+
       <section className="results-card">
         <div className="results-heading">
           <h2>Query Results</h2>
+
           <span className="results-placeholder">
             {error ? 'Execution failed' : `${rowCount} rows`}
           </span>
@@ -154,7 +195,10 @@ export default function Workspace() {
         ) : results.length > 0 ? (
           <div className="results-table-wrapper">
             {results.map((result, resultIndex) => (
-              <table className="results-table" key={resultIndex}>
+              <table
+                className="results-table"
+                key={resultIndex}
+              >
                 <thead>
                   <tr>
                     {result.columns.map((column) => (
@@ -162,11 +206,14 @@ export default function Workspace() {
                     ))}
                   </tr>
                 </thead>
+
                 <tbody>
                   {result.values.map((row, rowIndex) => (
                     <tr key={rowIndex}>
                       {row.map((value, columnIndex) => (
-                        <td key={columnIndex}>{formatSQLValue(value)}</td>
+                        <td key={columnIndex}>
+                          {formatSQLValue(value)}
+                        </td>
                       ))}
                     </tr>
                   ))}
@@ -179,6 +226,7 @@ export default function Workspace() {
             <div className="empty-icon">
               <Play size={20} />
             </div>
+
             <strong>Ready when you are</strong>
             <p>Run a query to see its results here.</p>
           </div>
